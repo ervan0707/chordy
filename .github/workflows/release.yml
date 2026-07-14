@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Needed for semantic-release to create releases/tags and push the changelog.
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Avoid re-cloning JUCE every run.
+      - name: Cache JUCE
+        uses: actions/cache@v4
+        with:
+          path: libs/JUCE
+          key: juce-8.0.4
+
+      # Speed up the C++ build by reusing prior object files.
+      - name: Cache CMake build
+        uses: actions/cache@v4
+        with:
+          path: build
+          key: cmake-build-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'source/**') }}
+          restore-keys: |
+            cmake-build-${{ runner.os }}-
+
+      - name: Semantic Release
+        uses: cycjimmy/semantic-release-action@v6
+        id: semantic
+        with:
+          semantic_version: 24
+          extra_plugins: |
+            @semantic-release/changelog@6
+            @semantic-release/exec@6
+            @semantic-release/git@10
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Report result
+        if: steps.semantic.outputs.new_release_published == 'true'
+        run: echo "Released Chordy ${{ steps.semantic.outputs.new_release_version }}"

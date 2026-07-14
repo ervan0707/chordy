@@ -1,0 +1,6 @@
+build/
+libs/JUCE/
+dist/
+node_modules/
+*.user
+.DS_Store
