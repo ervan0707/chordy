@@ -24,6 +24,12 @@ struct SynthPreset
 const std::vector<SynthPreset>& synthPresets();
 juce::StringArray synthPresetNames();
 
+// The "Sound" dropdown: "Piano" (bundled SoundFont, the default) followed by the
+// oscillator presets above. Index 0 is the piano; index N maps to oscillator
+// preset N-1. Used for both the parameter choices and the UI so they stay in sync.
+constexpr int kPianoSoundIndex = 0;
+juce::StringArray soundOptionNames();
+
 struct SynthSound : juce::SynthesiserSound
 {
     bool appliesToNote (int) override { return true; }

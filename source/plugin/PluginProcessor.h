@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BuiltinSynth.h"
+#include "SoundFontSynth.h"
 #include "PluginCommon.h"
 #include "../core/GridModel.h"
 #include "../core/MidiMapping.h"
@@ -72,7 +73,8 @@ private:
     void handleTrigger (const GridConfig&, int slot, bool on, juce::uint8 velocity,
                         juce::MidiBuffer& synthMidi, juce::MidiBuffer& outMidi, int samplePos);
 
-    juce::Synthesiser synth;
+    juce::Synthesiser synth; // oscillator presets
+    SoundFontSynth piano;    // default "Piano" sound (bundled SoundFont)
 
     std::atomic<float>* keyParam = nullptr;
     std::atomic<float>* scaleParam = nullptr;

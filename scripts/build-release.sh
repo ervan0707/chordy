@@ -17,6 +17,9 @@ if [ ! -f libs/JUCE/CMakeLists.txt ]; then
   git clone --depth 1 --branch "${JUCE_TAG}" https://github.com/juce-framework/JUCE.git libs/JUCE
 fi
 
+# Bundled piano SoundFont (not committed to git; embedded into the binary).
+bash scripts/fetch-soundfont.sh
+
 # CMake's project(VERSION) accepts numeric x.y.z only, so strip any
 # prerelease/build suffix (e.g. 1.2.3-beta.1 -> 1.2.3) for the build.
 CMAKE_VERSION="${VERSION%%-*}"

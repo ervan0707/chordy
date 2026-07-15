@@ -1,6 +1,8 @@
 build/
 libs/JUCE/
 dist/
+# Bundled SoundFont is fetched at build time (scripts/fetch-soundfont.sh), not committed.
+assets/*.sf2
 node_modules/
 *.user
 .DS_Store
