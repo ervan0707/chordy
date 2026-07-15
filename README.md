@@ -11,7 +11,8 @@ one codebase, using **JUCE 8** and **C++17**.
 
 - [x] Framework-agnostic chord engine (diatonic + chromatic), unit-tested
 - [x] Grid UI: 7 scale degrees (I–vii) × {triad, 7th}, key/scale/octave/inversion
-- [x] Built-in synth so it's audible in any host
+- [x] Built-in sounds so it's audible in any host: a natural **Piano** (bundled
+      SoundFont, the default) plus oscillator presets
 - [x] Host MIDI input + MIDI-learn remap (note/CC → chord slot), saved with the project
 - [x] Generated chords emitted to the plugin's MIDI output (for recording in Logic)
 - [x] Selectable **MIDI output device** (send chords to an IAC bus to record in GarageBand)
@@ -23,10 +24,17 @@ Requires Xcode, CMake ≥ 3.22, and the JUCE source in `libs/JUCE` (JUCE 8).
 
 ```sh
 git clone --depth 1 --branch 8.0.4 https://github.com/juce-framework/JUCE.git libs/JUCE
+scripts/fetch-soundfont.sh        # download the bundled piano SoundFont (not in git)
 cmake -B build -DCMAKE_BUILD_TYPE=Release .
 cmake --build build -j8
 ctest --test-dir build            # run the core unit tests
 ```
+
+The **Piano** sound is rendered from a small CC0 SoundFont ([FreePats "Upright Piano
+KW"](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html)) via
+[TinySoundFont](https://github.com/schellingb/TinySoundFont). The `.sf2` isn't
+committed — `scripts/fetch-soundfont.sh` fetches it (the release build runs this
+automatically) and it's embedded into the binary. See `assets/SOUNDFONT-LICENSE.txt`.
 
 Artifacts land in `build/Chordy_artefacts/Release/` (AU `.component`, VST3, and the
 Standalone app). `COPY_PLUGIN_AFTER_BUILD` also installs the AU/VST3 into your user

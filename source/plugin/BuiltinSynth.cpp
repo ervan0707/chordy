@@ -29,6 +29,14 @@ juce::StringArray synthPresetNames()
     return names;
 }
 
+juce::StringArray soundOptionNames()
+{
+    juce::StringArray names;
+    names.add ("Piano");            // kPianoSoundIndex (0): bundled SoundFont
+    names.addArray (synthPresetNames()); // 1..N: oscillator presets
+    return names;
+}
+
 namespace
 {
 // PolyBLEP correction removes most of the aliasing from naive saw/square.
@@ -56,8 +64,10 @@ bool SynthVoice::canPlaySound (juce::SynthesiserSound* s)
 void SynthVoice::startNote (int midiNote, float velocity, juce::SynthesiserSound*, int)
 {
     const auto& all = synthPresets();
+    // The "voice" param indexes soundOptionNames(): 0 = Piano (handled by the
+    // SoundFont synth, not here), 1..N = oscillator presets. Shift by one.
     int idx = presetParam != nullptr ? (int) presetParam->load() : 0;
-    idx = juce::jlimit (0, (int) all.size() - 1, idx);
+    idx = juce::jlimit (0, (int) all.size() - 1, idx - 1);
     preset = all[(size_t) idx];
 
     phase = 0.0;

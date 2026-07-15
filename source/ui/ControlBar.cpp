@@ -32,7 +32,7 @@ ControlBar::ControlBar (juce::AudioProcessorValueTreeState& state)
     addAndMakeVisible (scaleBox);
 
     int sid = 1;
-    for (const auto& name : synthPresetNames())
+    for (const auto& name : soundOptionNames())
         soundBox.addItem (name, sid++);
     addAndMakeVisible (soundBox);
 

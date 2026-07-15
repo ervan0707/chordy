@@ -40,7 +40,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout ChordyAudioProcessor::makeLa
     layout.add (std::make_unique<AudioParameterInt> (ParameterID { "inversion", 1 }, "Inversion", 0, 3, 0));
 
     layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "voice", 1 }, "Sound",
-                                                        synthPresetNames(), 0));
+                                                        soundOptionNames(), kPianoSoundIndex));
 
     return layout;
 }
@@ -55,11 +55,12 @@ GridConfig ChordyAudioProcessor::buildConfig() const
     return cfg;
 }
 
-void ChordyAudioProcessor::prepareToPlay (double sampleRate, int)
+void ChordyAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     currentSampleRate = sampleRate;
     configureSynth (synth, voiceParam);
     synth.setCurrentPlaybackSampleRate (sampleRate);
+    piano.prepare (sampleRate, samplesPerBlock);
     for (auto& n : activeNotes)
         n.clear();
 }
@@ -245,8 +246,12 @@ void ChordyAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     while (uiEvents.pop (ev))
         handleTrigger (cfg, ev.slot, ev.on, kDefaultVelocity, synthMidi, outMidi, 0);
 
-    // 3) Render the synth so the plugin is audible on its own.
-    synth.renderNextBlock (buffer, synthMidi, 0, buffer.getNumSamples());
+    // 3) Render the selected sound so the plugin is audible on its own. Index 0
+    //    is the bundled-SoundFont piano; the rest are the oscillator presets.
+    if ((int) voiceParam->load() == kPianoSoundIndex)
+        piano.renderBlock (buffer, synthMidi, buffer.getNumSamples());
+    else
+        synth.renderNextBlock (buffer, synthMidi, 0, buffer.getNumSamples());
 
     // 4) Send generated chords to the MIDI output device (e.g. an IAC bus) so
     //    another track can record them, and to the host's MIDI output.

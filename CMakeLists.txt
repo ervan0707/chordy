@@ -14,6 +14,19 @@ endif()
 add_subdirectory(libs/JUCE)
 
 # ---------------------------------------------------------------------------
+# Bundled built-in piano SoundFont. Not committed to git — fetched by
+# scripts/fetch-soundfont.sh (CC0 sound bank) and embedded in the binary so the
+# plugin never touches a loose/licensed file at runtime. See assets/SOUNDFONT-LICENSE.txt.
+# ---------------------------------------------------------------------------
+set(CHORDY_SOUNDFONT "${CMAKE_CURRENT_SOURCE_DIR}/assets/UprightPianoKW-small.sf2")
+if(NOT EXISTS "${CHORDY_SOUNDFONT}")
+    message(FATAL_ERROR
+        "Bundled SoundFont missing: ${CHORDY_SOUNDFONT}\n"
+        "Run scripts/fetch-soundfont.sh before configuring (it downloads the CC0 piano).")
+endif()
+juce_add_binary_data(ChordyData SOURCES "${CHORDY_SOUNDFONT}")
+
+# ---------------------------------------------------------------------------
 # chordy_core : framework-agnostic chord/theory logic (no JUCE). Shared by the
 # plugin and the unit tests so the music logic lives in exactly one place.
 # ---------------------------------------------------------------------------
@@ -56,11 +69,16 @@ target_sources(Chordy PRIVATE
     source/plugin/PluginProcessor.cpp
     source/plugin/PluginEditor.cpp
     source/plugin/BuiltinSynth.cpp
+    source/plugin/SoundFontSynth.cpp
     source/ui/ChordCell.cpp
     source/ui/ChordGridComponent.cpp
     source/ui/ControlBar.cpp)
 
-target_include_directories(Chordy PRIVATE source)
+target_include_directories(Chordy PRIVATE source libs/tsf)
+
+# tsf.h is third-party header-only code; don't let its warnings fail our build.
+set_source_files_properties(source/plugin/SoundFontSynth.cpp
+    PROPERTIES COMPILE_OPTIONS "-w")
 
 target_compile_definitions(Chordy PUBLIC
     JUCE_WEB_BROWSER=0
@@ -71,6 +89,7 @@ target_compile_definitions(Chordy PUBLIC
 target_link_libraries(Chordy
     PRIVATE
         chordy_core
+        ChordyData
         juce::juce_audio_utils
         juce::juce_audio_devices
     PUBLIC

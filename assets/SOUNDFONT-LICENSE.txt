@@ -1,0 +1,27 @@
+Bundled SoundFont — license & provenance
+=========================================
+
+Chordy's built-in "Piano" sound is rendered from a bundled SoundFont (SF2). The
+SF2 itself is not stored in this repository; it is fetched at build time by
+scripts/fetch-soundfont.sh and embedded into the plugin binary.
+
+Sound bank
+----------
+Name    : Upright Piano KW (compact SF2)
+File    : UprightPianoKW-small-20190703.sf2
+Source  : FreePats project
+          https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html#UprightKW
+License : Creative Commons CC0 1.0 Universal (public domain dedication)
+          https://creativecommons.org/publicdomain/zero/1.0/
+
+Recorded from a Kawai upright piano by Gonzalo (humanogonzalo@gmail.com) and
+Roberto (roberto@zenvoid.org), January 2017, and processed by Roberto using free
+software. Under CC0 no attribution is required; it is reproduced here as a
+courtesy and a record of provenance.
+
+Player library
+--------------
+Name    : TinySoundFont (tsf.h), Copyright (C) 2017-2025 Bernhard Schelling
+          Based on SFZero, Copyright (C) 2012 Steve Folta
+Source  : https://github.com/schellingb/TinySoundFont  (vendored at libs/tsf/)
+License : MIT
